@@ -16,7 +16,7 @@ On the full Online Retail II file (1,067,371 lines) the app keeps 794,183 lines 
 ## Run it
 
 ```
-npm test            # 8 checks, no packages needed
+npm test            # 11 checks, no packages needed
 npx vercel dev      # the app with the chat
 ```
 
