@@ -27,10 +27,11 @@ export default async function handler(req, res) {
   // The last few turns, so that "and the New ones?" is understood
   const past = (Array.isArray(body.history) ? body.history.slice(-4) : []).filter(h => typeof h?.q === 'string' && typeof h?.a === 'string').flatMap(h => [{ role: 'user', parts: [{ text: h.q.slice(0, 400) }] }, { role: 'model', parts: [{ text: h.a.slice(0, 900) }] }]);
   const contents = [...past, { role: 'user', parts: [{ text: question }] }], results = []; let retried = false;
+  const lang = /[\u0600-\u06FF]/.test(question) ? 'Egyptian Arabic' : 'the language it is written in (not Arabic)';
   try {
     for (let step = 0; step < 5; step++) {
       const r = await fetch(`${BASE}/v1beta/models/${MODEL}:generateContent`, { method: 'POST', signal: AbortSignal.timeout(20000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-        body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents, tools: [{ functionDeclarations: DECLARATIONS }], generationConfig: { maxOutputTokens: 1200 } }) });
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM + '\n- The latest question is in ' + lang + '. Answer it in ' + lang + ', whatever the language of the earlier turns.' }] }, contents, tools: [{ functionDeclarations: DECLARATIONS }], generationConfig: { maxOutputTokens: 1200 } }) });
       if (!r.ok) { console.error('Gemini status', r.status); return send(res, r.status === 429 ? 429 : 502, { error: r.status === 429 ? 'limit' : 'gemini' }); }
       const content = (await r.json()).candidates?.[0]?.content, parts = content?.parts || [], calls = parts.filter(p => p.functionCall).map(p => p.functionCall);
       if (!calls.length) {
