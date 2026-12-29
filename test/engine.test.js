@@ -11,3 +11,9 @@ test('download is safe in Excel', () => assert.match(toCSV([{ id: '=1+1', x: [1,
 test('chat functions', () => { assert.equal(call('classify_customer', { days_since_last_purchase: 23, orders: 6, net_spend_gbp: 5611.73, returned_pct: 0, days_since_first_purchase: 425, different_products: 103 }).segment, 'Loyal high-value'); assert.ok(call('classify_customer', { orders: 5 }).error); assert.ok(call('constructor').error); });
 test('unknown numbers are caught', () => { const r = [call('get_segments')]; assert.deepEqual(unknownNumbers('38.5% of customers, about 86% of spend, £2,809', r, ''), []); assert.deepEqual(unknownNumbers('Sales will grow 17.3%', r, ''), ['17.3']); assert.deepEqual(unknownNumbers('٣٨٫٥٪ من العملاء', r, ''), []); });
 test('numbers in words are caught', () => { for (const s of ['حوالي تسعة وعشرين في المية من العملاء', 'about thirty percent', 'بيشكلوا التلت في المية']) assert.ok(spelledNumber(s), s); for (const s of ['دول 29.1% من العملاء', '29.1 في المية من العملاء', 'Loyal high-value: 38.5%']) assert.ok(!spelledNumber(s), s); });
+test('an invoice such as CA-2017 is a sale, C123 a return', () => { const r = run(H + 'CA-2017-1,12345,2,2011-01-01,5,7\nC123,12345,-1,2011-01-02,5,7\n'); assert.equal(r.customers[0].x[2], 5); });
+test('other column names are suggested, then used', () => {
+  const text = 'Order ID,Order Date,Customer ID,Customer Name,Segment,Product ID,Sales,Quantity\nA1,2017-01-05,K1,Ann,Home,P1,30,3\n';
+  let e; try { run(text); } catch (x) { e = x; } assert.deepEqual(e.guess, { invoice: 0, code: 5, qty: 7, date: 1, price: 6, id: 2 });
+  const s = segmenter(e.guess, true), c = csvReader(r => s.row(r)); c.push(text); c.end(); const r = s.finish(); assert.equal(r.customers[0].x[2], 30); assert.equal(r.shift.length, 6);
+});

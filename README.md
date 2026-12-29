@@ -5,7 +5,7 @@ A web app on top of the project [Retail Customer Segmentation Using RFM Features
 | Screen | What it does |
 |---|---|
 | Customer | Places one customer in a segment and shows where they stand on the customer map |
-| Upload | Cleans an invoice CSV, builds the six features and segments every customer, all inside the browser |
+| Upload | Cleans an invoice CSV, builds the six features and segments every customer, all inside the browser. Other column names can be matched on screen, and the app warns when a shop is unlike the one the model learned from |
 | Segments | Compares the four segments side by side |
 | Ask | Answers questions in Arabic or English. Gemini writes the sentence; the project's code supplies the numbers |
 
